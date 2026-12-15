@@ -83,8 +83,6 @@ python play_local.py --variant atomic --time 1.0 --vs level2 --pgn g.pgn    # sa
 
 Opponents: `random`, `greedy`, `level1`, `level2`, `human`, the Fairy-Stockfish opponents below, or a path to any bot file. The house bots are easy opponents in Atomic (they don't think about explosions), so the best strength test is your own previous version, or Fairy-Stockfish.
 
-Normal Stockfish only plays standard chess, so it can't be used for Atomic. Use Fairy-Stockfish instead.
-
 ### Finals: practising Atomic against Fairy-Stockfish (optional)
 
 Normal Stockfish can't play Atomic, but **Fairy-Stockfish** can. It's a free version of Stockfish that plays chess variants. The kit can use it as a sparring partner at four strengths:
