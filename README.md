@@ -2,7 +2,8 @@
 
 This is the same kit as the [main starter kit](https://github.com/amritas191106/chessbot-league-starter-kit), with one addition: **Fairy-Stockfish practice opponents**, so you can test your bot against a strong engine under **Atomic** rules (see [Finals: practising Atomic against Fairy-Stockfish](#finals-practising-atomic-against-fairy-stockfish-optional)).
 
-**Finals rules:** Atomic (still Chess960), 1 s per move · **Finals submissions close:** 16 December 2026, 11:59 PM IST, on the finals form shared in the finalists group
+**Finals rules:** Atomic (still Chess960), 1 s per move ·
+**Finals submissions close:** 16 December 2026, 11:59 PM IST
 
 ```bash
 python play_local.py --variant atomic --time 1.0 --vs level2                        # quick check
