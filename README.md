@@ -139,22 +139,22 @@ python make_submission.py --round 3 --variant atomic   # builds submission.zip a
 | Draws | stalemate, threefold repetition, 50-move rule, insufficient material, 200 plies |
 | Banned | neural networks of any kind (pretrained, downloaded or self-trained), other engines (Stockfish, Sunfish, ...) incl. `chess.engine`, opening books, tablebases, threads/processes, network, `exec`/`eval`/`compile`, and loading packed code or data (`pickle`, `base64`, `zlib`, `marshal`, ...) |
 
-**Rounds:** (1) 24 games against house bot levels 2 to 7, 4 per level, of increasing strength (wins worth 1 to 6 points, max 84), top 16 advance → (2) round robin among the 16, 4 games per pair, top 8 advance → (3) **a surprise rule change** is revealed to the top 8; adapt your bot in 24 hours; final round robin, 8 games per pair.
+**Rounds:** (1) 24 games against house bot levels 2 to 7, 4 per level, of increasing strength (wins worth 1 to 6 points, max 84), top 16 advance → (2) round robin among the 16, 4 games per pair, top 8 advance → (3) **the finals**: the top 8 play under **Atomic** rules, a final round robin with 8 games per pair at 1 s per move. Finals submissions close 16 December 2026, 11:59 PM IST.
 
 Every submission is checked for code similarity against all other teams and against public engines.
 
-## 7. How to get better (a roadmap)
+## 7. How to get better at Atomic (a roadmap)
 
-1. **Read `examples/greedy_bot.py`.** Understand push → evaluate → pop.
-2. **Minimax / negamax:** look 2 or 3 moves ahead, assuming the opponent plays well.
-3. **Alpha-beta pruning:** the same result as minimax, much faster.
-4. **Better evaluation:** piece-square tables, king safety, pawn structure, mobility.
-5. **Move ordering:** try captures first (MVV-LVA) so alpha-beta prunes more.
-6. **Quiescence search:** keep searching captures at the leaves, so the bot stops blundering pieces.
-7. **Iterative deepening:** search depth 1, 2, 3, ... until time runs out, always keeping the best move so far.
-8. **Transposition table:** remember positions you've already searched.
+1. **Make it play legal Atomic first.** Work on the `board` you are given (or `board.copy()`), never on a new `chess.Board`, which would forget the Atomic rules. End the search with `board.is_game_over()` / `board.outcome()`, and score a blown-up king like checkmate.
+2. **Re-think captures.** A capture removes your capturing piece *and* every non-pawn piece next to the target, yours included. Judge a capture by the total value of everything that explodes on both sides, not by "most valuable victim, least valuable attacker".
+3. **Watch the squares around both kings.** Any capture on a square next to a king blows that king up and ends the game. Look for these captures for yourself, and stop the opponent from getting them. Note that pieces right next to your own king can be a liability.
+4. **Kings touching kings.** Two kings may stand side by side, and then neither can be blown up (the explosion would destroy both). It's a known defensive trick, so make sure your search allows for it.
+5. **Pawns matter more.** A nearby explosion never removes a pawn (only capturing, or being captured, does), so pawns make good shields and long-lasting pieces.
+6. **Move ordering and quiescence for Atomic.** Search king-exploding captures first, then other captures by their explosion value. Keep searching captures at the leaves, but count explosions correctly.
+7. **Re-tune your evaluation.** Piece values, piece-square tables and king safety from normal chess don't carry over directly. Tune them with self-play and against Fairy-Stockfish.
+8. **Test at the finals conditions.** Atomic move generation is a little slower, so check your timing with `--variant atomic --time 1.0`, and play your new version against your old one: it should clearly win.
 
-Resources: [python-chess docs](https://python-chess.readthedocs.io) · [Chess Programming Wiki](https://www.chessprogramming.org) (start with *Minimax*, *Alpha-Beta*, *Evaluation*, *Quiescence Search*)
+Resources: [Atomic rules on lichess](https://lichess.org/variant/atomic) · [python-chess variants](https://python-chess.readthedocs.io/en/latest/variant.html) · [Chess Programming Wiki](https://www.chessprogramming.org) (for search: *Alpha-Beta*, *Quiescence Search*, *Move Ordering*)
 
 ## 8. FAQ
 
