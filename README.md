@@ -7,7 +7,7 @@ The starter kit for the **8 finalists**. It uses the same referee and the same s
 
 ```bash
 python play_local.py --vs level2                                     # quick check under the finals rules
-python play_local.py --vs fairy1500 --fairy "path/to/fairy-stockfish"  # strong practice
+python play_local.py --vs fairy1500                                  # strong practice (Mac: see below)
 python make_submission.py                                            # build and check your finals zip
 ```
 ---
@@ -42,7 +42,7 @@ examples/
 house_bots/
   level1.py         simple practice opponent (plays Atomic, doesn't think about explosions)
   level2.py         a slightly stronger simple practice opponent
-practice/           optional Fairy-Stockfish practice opponents for Atomic (see below)
+practice/           Fairy-Stockfish practice opponents for Atomic (Windows + Linux engines included)
 play_local.py       play games: your bot vs anything, or vs you (Atomic, 1 s per move by default)
 validate.py         checks your finals submission exactly like the arena will
 make_submission.py  builds submission.zip correctly + validates it
@@ -95,17 +95,21 @@ Opponents: `random`, `greedy`, `level1`, `level2`, `human`, the Fairy-Stockfish 
 | `fairy2100` | about 2100 Elo |
 | `fairy-max` | full strength (very strong) |
 
-1. Download it from the [Fairy-Stockfish releases page](https://github.com/fairy-stockfish/Fairy-Stockfish/releases): Windows `fairy-stockfish_x86-64.exe`, Linux `fairy-stockfish_x86-64`, Mac the macOS file. (Linux/Mac: make it runnable with `chmod +x <file>`.)
-2. Point the kit at it:
+**Windows and Linux:** the engine is already included in the `practice/` folder, so just run:
 
 ```bash
-python play_local.py --vs fairy1500 --fairy "path/to/fairy-stockfish_x86-64"
+python play_local.py --vs fairy1500
 ```
 
-(Or put the file in the `practice/` folder and leave out `--fairy`.)
+**Mac:** download the macOS program from the [Fairy-Stockfish releases page](https://github.com/fairy-stockfish/Fairy-Stockfish/releases), make it runnable with `chmod +x <file>`, then point the kit at it (or put it in `practice/` named `fairy-stockfish` and leave out `--fairy`):
+
+```bash
+python play_local.py --vs fairy1500 --fairy "path/to/fairy-stockfish"
+```
 
 - **Practice only.** Fairy-Stockfish (or any other engine) inside your submission is banned. The arena doesn't have it, and `validate.py` rejects `chess.engine`.
 - The ratings are approximate: they're calibrated for normal chess at longer time controls, not Atomic at 1 s per move.
+- Fairy-Stockfish 14 is free software (GPLv3): see `practice/FAIRY-STOCKFISH-LICENSE.txt`, source at [github.com/fairy-stockfish/Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish).
 
 ## 5. Submitting
 

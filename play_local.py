@@ -9,7 +9,7 @@ Examples
   python play_local.py                              # my_bot vs house level 1, 4 games
   python play_local.py --vs level2 --games 10       # vs house level 2
   python play_local.py --vs path/to/old_bot.py      # your new version vs your old one
-  python play_local.py --vs fairy1500 --fairy PATH  # vs Fairy-Stockfish (needs it downloaded)
+  python play_local.py --vs fairy1500               # vs Fairy-Stockfish (included for Windows/Linux)
   python play_local.py --vs level2 --show           # print every move
   python play_local.py --vs human                   # play Atomic against your bot yourself
   python play_local.py --vs level1 --pgn games.pgn  # save the games

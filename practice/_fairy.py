@@ -4,10 +4,12 @@ Fairy-Stockfish practice opponents for the finals (Atomic and other rule variant
 PRACTICE ONLY. Fairy-Stockfish (and any other engine) is NOT allowed inside your
 submission: the arena has no engine, and the code check rejects chess.engine.
 
-Fairy-Stockfish is a free version of Stockfish that also plays chess variants such as
-Atomic. Download it from https://github.com/fairy-stockfish/Fairy-Stockfish/releases
-(Windows: fairy-stockfish_x86-64.exe, Linux: fairy-stockfish_x86-64, Mac: the macOS file),
-then run play_local.py with  --fairy "path/to/that/file".
+Fairy-Stockfish is a free version of Stockfish that also plays chess variants such as Atomic.
+The Windows and Linux programs are included in this folder (Fairy-Stockfish 14, GPLv3; see
+FAIRY-STOCKFISH-LICENSE.txt, source at https://github.com/fairy-stockfish/Fairy-Stockfish).
+On a Mac, download the macOS program from
+https://github.com/fairy-stockfish/Fairy-Stockfish/releases and run play_local.py with
+--fairy "path/to/that/file" (or put it in this folder, named fairy-stockfish).
 
 Ratings are approximate: they are calibrated for normal chess at longer time controls,
 not for Atomic at one second per move.
@@ -21,8 +23,13 @@ from pathlib import Path
 
 import chess.engine
 
-NAMES = ["fairy-stockfish", "fairy-stockfish.exe", "fairy-stockfish_x86-64", "fairy-stockfish_x86-64.exe",
-         "fairy-stockfish-largeboard_x86-64", "fairy-stockfish-largeboard_x86-64.exe"]
+# Program names to look for in this folder and on the PATH, for this computer's system.
+if sys.platform.startswith("win"):
+    NAMES = ["fairy-stockfish_x86-64.exe", "fairy-stockfish.exe", "fairy-stockfish-largeboard_x86-64.exe"]
+elif sys.platform.startswith("linux"):
+    NAMES = ["fairy-stockfish_x86-64", "fairy-stockfish", "fairy-stockfish-largeboard_x86-64"]
+else:   # macOS: the bundled Linux/Windows programs don't run there
+    NAMES = ["fairy-stockfish", "fairy-stockfish-macos"]
 
 
 def find_fairy():
@@ -32,10 +39,16 @@ def find_fairy():
         path = next((str(here / n) for n in NAMES if (here / n).is_file()), None) \
             or next((shutil.which(n) for n in NAMES if shutil.which(n)), None)
     if not path or not os.path.isfile(path):
-        raise RuntimeError(
-            "Fairy-Stockfish not found. Download it from "
-            "https://github.com/fairy-stockfish/Fairy-Stockfish/releases and give its location with "
-            "--fairy PATH (or put the file in the practice/ folder).")
+        where = ("Download the macOS program from https://github.com/fairy-stockfish/Fairy-Stockfish/releases"
+                 if sys.platform == "darwin" else
+                 "It should be in the practice/ folder; download it again from "
+                 "https://github.com/fairy-stockfish/Fairy-Stockfish/releases if it's missing")
+        raise RuntimeError(f"Fairy-Stockfish not found. {where}, and give its location with --fairy PATH.")
+    if os.name == "posix" and not os.access(path, os.X_OK):
+        try:                                  # e.g. after downloading the kit as a ZIP
+            os.chmod(path, os.stat(path).st_mode | 0o111)
+        except OSError:
+            pass
     return path
 
 
