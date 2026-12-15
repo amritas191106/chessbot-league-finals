@@ -1,7 +1,5 @@
 # Chessbot League 2026: Finals Starter Kit
 
-The starter kit for the **8 finalists**. It uses the same referee and the same submission check as the arena, set up for the finals: every command here plays and checks **Atomic** rules (still Chess960) at **1 s per move** by default. It also adds **Fairy-Stockfish practice opponents**, so you can test against a strong engine that plays Atomic (see [Practising against Fairy-Stockfish](#practising-against-fairy-stockfish-optional)).
-
 **Finals rules:** Atomic (still Chess960), 1 s per move ·
 **Finals submissions close:** 16 December 2026, 11:59 PM IST
 
