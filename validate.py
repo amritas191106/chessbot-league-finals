@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
-Checks your submission EXACTLY the way the arena will run it.
-You only get one submission, so run this on your final zip before uploading.
+Checks your FINALS submission exactly the way the arena will run it:
+Atomic rules (Chess960), 1 s per move. Run this on your final zip before uploading.
 
   python validate.py                      # checks submission.zip
   python validate.py my_submission.zip
   python validate.py my_bot               # checks a folder (before zipping)
-  python validate.py --round 3 --variant threecheck finals.zip   # finals resubmission
 
 What it checks
   1. Structure   finds bot.py exactly as the arena does (only bot.py is used; <= 100 KB),
@@ -15,8 +14,7 @@ What it checks
   3. Loading     bot.py imports within 5 s and defines get_move
   4. Edge cases  legal moves in tricky positions (check, promotion, en passant,
                  Chess960 castling) within the time limit
-  5. Full games  2 complete Chess960 games vs house level 1 at the round's time limit
-                 (Round 1 unless --round is given), under --variant rules if given
+  5. Full games  2 complete Atomic Chess960 games vs house level 1 at 1 s per move
   6. Rules       short games under every rule variant in core/variants.py, to check
                  your bot never hard-codes the rules (warning only)
   7. Memory      peak memory use (warning only; not measured on Windows)
@@ -42,7 +40,7 @@ from core.positions import pick_positions
 from core.referee import play_game
 
 KIT = Path(__file__).resolve().parent
-TIME = config.TIME_PER_MOVE["round1"]
+TIME = config.TIME_PER_MOVE["round3"]
 
 TRICKY = [
     ("only one legal move (in check)", "7k/8/8/8/8/8/6q1/7K w - - 0 1"),
@@ -141,10 +139,10 @@ def main():
     ap = argparse.ArgumentParser(description="Validate your Chessbot League submission.")
     ap.add_argument("submission", nargs="?", default="submission.zip", help="zip file or bot folder (default: submission.zip)")
     ap.add_argument("--quick", action="store_true", help="skip the full games (not recommended before submitting)")
-    ap.add_argument("--round", type=int, choices=[1, 2, 3], default=1,
-                    help="use this round's time limit (default 1: the strictest)")
-    ap.add_argument("--variant", default="standard",
-                    help="play the full games under this rule variant (finals), e.g. threecheck")
+    ap.add_argument("--round", type=int, choices=[1, 2, 3], default=3,
+                    help="use this round's time limit (default 3: the finals, 1 s per move)")
+    ap.add_argument("--variant", default="atomic",
+                    help="play the full games under this rule variant (default atomic: the finals)")
     args = ap.parse_args()
     global TIME
     TIME = config.TIME_PER_MOVE[f"round{args.round}"]

@@ -3,7 +3,8 @@ A greedy bot: looks ONE move ahead.
 
 For every legal move it plays the move on the board, scores the resulting
 position by material, then takes the move back. It picks the best score,
-and always takes a checkmate if one is available.
+and always takes a move that wins on the spot (checkmate, or in Atomic,
+blowing up the enemy king).
 
 Its weakness: it never looks at what the opponent can do next, so it will
 happily grab a pawn and lose its queen. Fixing that is your job: look up
@@ -32,9 +33,9 @@ def get_move(board: chess.Board, time_limit: float) -> chess.Move:
 
     for move in board.legal_moves:
         board.push(move)                     # try the move
-        if board.is_checkmate():
+        if board.is_game_over() and board.outcome() and board.outcome().winner == me:
             board.pop()
-            return move                      # mate in one: take it
+            return move                      # wins on the spot: take it
         score = material(board, me)
         board.pop()                          # take it back
 

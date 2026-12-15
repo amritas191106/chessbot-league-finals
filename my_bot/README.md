@@ -5,5 +5,9 @@
 ## Our approach
 <!-- 5 to 10 lines: how your bot evaluates positions, how it searches, how it manages time. -->
 
+## What we changed for the finals (Atomic)
+
+<!-- How you adapted your evaluation and search to Atomic rules. -->
+
 ## AI tools used
 <!-- Which tools you used (if any) and for what. -->

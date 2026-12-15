@@ -2,7 +2,7 @@
 House bot, Level 1 (Pawn).
 
 Looks one move ahead for material, but makes a random move 25% of the time.
-In Round 1, every bot plays 2 games against this level (1 point per win).
+A simple practice opponent. It plays legal Atomic moves but doesn't think about explosions.
 """
 
 import random

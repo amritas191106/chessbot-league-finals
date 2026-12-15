@@ -3,9 +3,7 @@ House bot, Level 2 (Knight).
 
 Minimax with alpha-beta pruning, 2 moves deep (its move + your reply),
 scoring positions by material only. It stops early if time runs short.
-In Round 1, every bot plays 2 games against this level (2 points per win).
-
-Levels 3 (Rook) and 4 (Queen) are stronger and are not included in the kit.
+A simple practice opponent. It plays legal Atomic moves but doesn't think about explosions.
 """
 
 import random

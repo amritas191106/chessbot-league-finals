@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """
-Play Chess960 games on your own laptop, with the same referee as the official arena.
+Play games on your own laptop with the same referee as the official arena.
+In this finals kit, games are Chess960 with ATOMIC rules at 1 s per move by default,
+exactly like the finals.
 
 Examples
 --------
   python play_local.py                              # my_bot vs house level 1, 4 games
   python play_local.py --vs level2 --games 10       # vs house level 2
-  python play_local.py --vs greedy --show           # watch the board move by move
-  python play_local.py --vs human                   # play against your bot yourself
-  python play_local.py --me examples/greedy_bot.py --vs examples/random_bot.py
-  python play_local.py --vs level2 --time 0.5       # Round 2 time limit
+  python play_local.py --vs path/to/old_bot.py      # your new version vs your old one
+  python play_local.py --vs fairy1500 --fairy PATH  # vs Fairy-Stockfish (needs it downloaded)
+  python play_local.py --vs level2 --show           # print every move
+  python play_local.py --vs human                   # play Atomic against your bot yourself
   python play_local.py --vs level1 --pgn games.pgn  # save the games
-  python play_local.py --variant threecheck         # play under changed rules (finals practice)
-  python play_local.py --list-variants              # which rule variants exist
-  python play_local.py --vs stockfish1500           # practise vs Stockfish (needs Stockfish installed)
 
-Opponents: random, greedy, level1, level2, human, or a path to any bot (.py file or folder).
+Opponents: random, greedy, level1, level2, human, fairy-skill0, fairy1500, fairy2100,
+fairy-max, or a path to any bot (.py file or folder).
 """
 
 import argparse
@@ -32,18 +32,14 @@ from core.positions import pick_positions
 from core.referee import play_game
 
 KIT = Path(__file__).resolve().parent
+FINALS_VARIANT = "atomic"                       # the finals rule variant
+FINALS_TIME = config.TIME_PER_MOVE["round3"]    # 1 s per move
 NAMED = {
     "random": KIT / "examples" / "random_bot.py",
     "greedy": KIT / "examples" / "greedy_bot.py",
     "level1": KIT / "house_bots" / "level1.py",
     "level2": KIT / "house_bots" / "level2.py",
-    # Practice only (needs Stockfish installed; engines are NOT allowed in submissions):
-    "stockfish-skill0": KIT / "practice" / "stockfish_skill0.py",
-    "stockfish1320": KIT / "practice" / "stockfish1320.py",
-    "stockfish1500": KIT / "practice" / "stockfish1500.py",
-    "stockfish2100": KIT / "practice" / "stockfish2100.py",
-    "stockfish2800": KIT / "practice" / "stockfish2800.py",
-    # Practice for the finals (needs Fairy-Stockfish downloaded; plays Atomic and other variants):
+    # Practice only (needs Fairy-Stockfish downloaded; engines are NOT allowed in submissions):
     "fairy-skill0": KIT / "practice" / "fairy_skill0.py",
     "fairy1500": KIT / "practice" / "fairy_1500.py",
     "fairy2100": KIT / "practice" / "fairy_2100.py",
@@ -59,20 +55,19 @@ def make_player(spec, name=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Play local Chess960 games with the official referee.")
+    ap = argparse.ArgumentParser(description="Play local finals games (Chess960, Atomic rules, 1 s per move) with the official referee.")
     ap.add_argument("--me", default=str(KIT / "my_bot"), help="your bot: folder with bot.py, or a .py file (default: my_bot)")
-    ap.add_argument("--vs", default="level1", help="opponent: random, greedy, level1, level2, human, stockfish-skill0, stockfish1320, "
-                         "stockfish1500, stockfish2100, stockfish2800, fairy-skill0, fairy1500, fairy2100, fairy-max, or a path")
+    ap.add_argument("--vs", default="level1", help="opponent: random, greedy, level1, level2, human, fairy-skill0, fairy1500, fairy2100, "
+                         "fairy-max, or a path")
     ap.add_argument("--games", type=int, default=4, help="number of games; colours alternate (default 4)")
-    ap.add_argument("--time", type=float, default=config.DEFAULT_TIME_PER_MOVE, help=f"seconds per move (default {config.DEFAULT_TIME_PER_MOVE} = Round 1)")
+    ap.add_argument("--time", type=float, default=FINALS_TIME, help=f"seconds per move (default {FINALS_TIME} = the finals)")
     ap.add_argument("--seed", type=int, default=None, help="seed for the Chess960 positions (default: random)")
     ap.add_argument("--position", type=int, default=None, help="use one Chess960 position for every game (0-959; 518 = normal chess)")
     ap.add_argument("--show", action="store_true", help="print every move")
     ap.add_argument("--pgn", help="save all games to this PGN file")
-    ap.add_argument("--variant", default="standard", help="rule variant, e.g. threecheck (see --list-variants)")
+    ap.add_argument("--variant", default=FINALS_VARIANT, help=f"rule variant (default {FINALS_VARIANT} = the finals; see --list-variants)")
     ap.add_argument("--list-variants", action="store_true", help="list the rule variants and exit")
-    ap.add_argument("--stockfish", help="path to the Stockfish program, if it isn't found automatically")
-    ap.add_argument("--fairy", help="path to the Fairy-Stockfish program (for the fairy* practice opponents)")
+    ap.add_argument("--fairy", help="path to the Fairy-Stockfish program (for the fairy-* practice opponents)")
     args = ap.parse_args()
 
     if args.list_variants:
@@ -83,19 +78,9 @@ def main():
     except ValueError as e:
         sys.exit(str(e))
 
-    if args.stockfish:
-        os.environ["STOCKFISH_PATH"] = str(Path(args.stockfish).expanduser().resolve())
     if args.vs.startswith("stockfish") or args.me.startswith("stockfish"):
-        if args.variant != "standard":
-            sys.exit("Stockfish practice bots only play normal Chess960 rules. "
-                     "For rule variants, practise against level1 / level2, or fairy-skill0 / fairy1500 / fairy2100 / fairy-max.")
-        sys.path.insert(0, str(KIT / "practice"))
-        from _stockfish import find_stockfish
-        try:
-            print(f"Using Stockfish: {find_stockfish()}  (practice only, ratings are approximate)")
-        except RuntimeError as e:
-            sys.exit(str(e))
-
+        sys.exit("Normal Stockfish can't play Atomic. Practise against Fairy-Stockfish instead: "
+                 "--vs fairy-skill0 / fairy1500 / fairy2100 / fairy-max (see the README).")
     if args.fairy:
         os.environ["FAIRY_STOCKFISH_PATH"] = str(Path(args.fairy).expanduser().resolve())
     if args.vs.startswith("fairy") or args.me.startswith("fairy"):

@@ -1,14 +1,14 @@
 # Chessbot League 2026: Finals Starter Kit
 
-This is the same kit as the [main starter kit](https://github.com/amritas191106/chessbot-league-starter-kit), with one addition: **Fairy-Stockfish practice opponents**, so you can test your bot against a strong engine under **Atomic** rules (see [Finals: practising Atomic against Fairy-Stockfish](#finals-practising-atomic-against-fairy-stockfish-optional)).
+The starter kit for the **8 finalists**. It uses the same referee and the same submission check as the arena, set up for the finals: every command here plays and checks **Atomic** rules (still Chess960) at **1 s per move** by default. It also adds **Fairy-Stockfish practice opponents**, so you can test against a strong engine that plays Atomic (see [Practising against Fairy-Stockfish](#practising-against-fairy-stockfish-optional)).
 
 **Finals rules:** Atomic (still Chess960), 1 s per move ·
 **Finals submissions close:** 16 December 2026, 11:59 PM IST
 
 ```bash
-python play_local.py --variant atomic --time 1.0 --vs level2                        # quick check
-python play_local.py --variant atomic --time 1.0 --vs fairy1500 --fairy "path/to/fairy-stockfish"   # strong practice
-python make_submission.py --round 3 --variant atomic                                # build and check your finals zip
+python play_local.py --vs level2                                     # quick check under the finals rules
+python play_local.py --vs fairy1500 --fairy "path/to/fairy-stockfish"  # strong practice
+python make_submission.py                                            # build and check your finals zip
 ```
 ---
 
@@ -17,8 +17,8 @@ python make_submission.py --round 3 --variant atomic                            
 You need **Python 3.10 or newer** (any version from 3.10 up works; the arena runs 3.14).
 
 ```bash
-git clone <this repo's URL>
-cd chessbot-league-starter-kit
+git clone https://github.com/amritas191106/chessbot-league-finals.git
+cd chessbot-league-finals
 
 python -m venv venv
 # Windows:      venv\Scripts\activate
@@ -28,29 +28,29 @@ pip install -r requirements.txt
 python play_local.py
 ```
 
-If you see games being played, you're ready.
+If you see Atomic games being played, you're ready. Then copy your current `bot.py` (and your `README.md`) into `my_bot/` and start adapting it.
 
 ## 2. What's in the kit
 
 ```
 my_bot/
   bot.py            <- YOUR BOT. Your whole bot goes in this ONE file (max 100 KB)
-  README.md         <- describe your approach (required)
+  README.md         <- describe your approach and what you changed for Atomic (required)
 examples/
   random_bot.py     plays random legal moves
-  greedy_bot.py     looks one move ahead (read this first)
+  greedy_bot.py     looks one move ahead
 house_bots/
-  level1.py         house bot level 1 (Pawn)
-  level2.py         house bot level 2 (Knight). Levels 3 to 7 are secret.
+  level1.py         simple practice opponent (plays Atomic, doesn't think about explosions)
+  level2.py         a slightly stronger simple practice opponent
 practice/           optional Fairy-Stockfish practice opponents for Atomic (see below)
-play_local.py       play games: your bot vs anything, or vs you
-validate.py         checks your submission exactly like the arena will
+play_local.py       play games: your bot vs anything, or vs you (Atomic, 1 s per move by default)
+validate.py         checks your finals submission exactly like the arena will
 make_submission.py  builds submission.zip correctly + validates it
 core/               the referee (same code as the arena; no need to edit)
-  variants.py       rule variants (Atomic, used in the finals, is one of them)
+  variants.py       rule variants, including Atomic
 ```
 
-## 3. Writing your bot
+## 3. Your bot in the finals
 
 Everything happens in **`my_bot/bot.py`**:
 
@@ -58,34 +58,35 @@ Everything happens in **`my_bot/bot.py`**:
 import chess
 
 def get_move(board: chess.Board, time_limit: float) -> chess.Move:
-    # board: the current position (your turn), with the full move history
-    # time_limit: seconds you have for THIS move
+    # board: the current position (your turn), with the full move history.
+    #        In the finals it is a chess.variant.AtomicBoard.
+    # time_limit: seconds you have for THIS move (1 s in the finals)
     return best_move   # must be one of board.legal_moves
 ```
 
 - You get a fresh `board` every move, so it's safe to `push()`/`pop()` on it.
 - Global variables persist **between moves of one game**, not between games.
-- **Your submission is one file: `bot.py` (at most 100 KB).** Only `bot.py` runs in the arena, so don't split your bot into helper modules or load data files: put everything (search, evaluation, piece-square tables) in `bot.py`. `validate.py` fails a bot that imports its own helper file.
-- Use python-chess for the rules: `board.legal_moves`, `board.push(m)`, `board.pop()`, `board.is_checkmate()`, `board.is_game_over()`. **Never hard-code chess rules.** Later rounds may change them.
+- **Your submission is one file: `bot.py` (at most 100 KB).** Only `bot.py` runs in the arena, so don't split your bot into helper modules or load data files: put everything (search, evaluation, tables) in `bot.py`. `validate.py` fails a bot that imports its own helper file.
+- **Let the board handle the Atomic rules:** `board.legal_moves`, `board.push(m)`, `board.pop()`, `board.is_game_over()`, `board.outcome()`. Never build a new `chess.Board` from the position: it would forget the Atomic rules, and your bot could play an illegal move, which loses the game.
 
 ## 4. Testing
 
-Always add `--variant atomic --time 1.0` so you test under the exact finals conditions:
+`play_local.py` plays under the finals conditions (Atomic, 1 s per move) unless you say otherwise:
 
 ```bash
-python play_local.py --variant atomic --time 1.0                            # vs house level 1, 4 games
-python play_local.py --variant atomic --time 1.0 --vs level2 --games 10     # vs house level 2
-python play_local.py --variant atomic --time 1.0 --vs path/to/old_bot.py    # your new version vs your old one
-python play_local.py --variant atomic --time 1.0 --vs level2 --show         # print every move
-python play_local.py --variant atomic --vs human                            # play Atomic against your bot yourself
-python play_local.py --variant atomic --time 1.0 --vs level2 --pgn g.pgn    # save games
+python play_local.py                            # vs house level 1, 4 games
+python play_local.py --vs level2 --games 10     # vs house level 2
+python play_local.py --vs path/to/old_bot.py    # your new version vs your old one
+python play_local.py --vs level2 --show         # print every move
+python play_local.py --vs human                 # play Atomic against your bot yourself
+python play_local.py --vs level2 --pgn g.pgn    # save games
 ```
 
-Opponents: `random`, `greedy`, `level1`, `level2`, `human`, the Fairy-Stockfish opponents below, or a path to any bot file. The house bots are easy opponents in Atomic (they don't think about explosions), so the best strength test is your own previous version, or Fairy-Stockfish.
+Opponents: `random`, `greedy`, `level1`, `level2`, `human`, the Fairy-Stockfish opponents below, or a path to any bot file. The house bots are easy opponents in Atomic (they don't think about explosions), so the best strength tests are your own previous version and Fairy-Stockfish.
 
-### Finals: practising Atomic against Fairy-Stockfish (optional)
+### Practising against Fairy-Stockfish (optional)
 
-Normal Stockfish can't play Atomic, but **Fairy-Stockfish** can. It's a free version of Stockfish that plays chess variants. The kit can use it as a sparring partner at four strengths:
+**Fairy-Stockfish** is a free version of the Stockfish engine that plays chess variants, including Atomic (normal Stockfish can't). The kit can use it as a sparring partner at four strengths:
 
 | Opponent | Strength |
 |---|---|
@@ -98,7 +99,7 @@ Normal Stockfish can't play Atomic, but **Fairy-Stockfish** can. It's a free ver
 2. Point the kit at it:
 
 ```bash
-python play_local.py --variant atomic --time 1.0 --vs fairy1500 --fairy "path/to/fairy-stockfish_x86-64"
+python play_local.py --vs fairy1500 --fairy "path/to/fairy-stockfish_x86-64"
 ```
 
 (Or put the file in the `practice/` folder and leave out `--fairy`.)
@@ -111,22 +112,14 @@ python play_local.py --variant atomic --time 1.0 --vs fairy1500 --fairy "path/to
 **Finals deadline: 16 December 2026, 11:59 PM IST.**
 
 ```bash
-python make_submission.py --round 3 --variant atomic
+python make_submission.py
 ```
 
-This puts `my_bot/bot.py` and `my_bot/README.md` into `submission.zip` (nothing else) and checks it under Atomic rules. If it says **PASSED**, **rename `submission.zip` to your team name** (e.g. `QueenQuants.zip`) and upload it on the **finals form shared in the finalists group**. One finals submission per team; if you don't resubmit, your current bot plays.
+This puts `my_bot/bot.py` and `my_bot/README.md` into `submission.zip` (nothing else) and checks it under the finals conditions (Atomic, 1 s per move). If it says **PASSED**, **rename `submission.zip` to your team name** (e.g. `QueenQuants.zip`) and upload it on the **finals form shared in the finalists group**. One finals submission per team; if you don't resubmit, your current bot plays.
 
-To validate a zip you built yourself: `python validate.py your.zip --round 3 --variant atomic`
+To validate a zip you built yourself: `python validate.py your.zip`
 
-### Finals (top 8 only)
-The finals are played under **Atomic** rules, which python-chess already knows: you don't need any new files. Your bot receives a `chess.variant.AtomicBoard`, and `board.legal_moves`, `push()`/`pop()` and `is_game_over()` follow the Atomic rules. Test at the finals time limit before you submit; an illegal move or a timeout loses the game:
-
-```bash
-python play_local.py --variant atomic --time 1.0 --vs level2
-python make_submission.py --round 3 --variant atomic   # builds submission.zip and validates it at 1 s/move under Atomic
-```
-
-## 6. Rules in short
+## 6. Finals rules in short
 
 | | |
 |---|---|
@@ -139,9 +132,9 @@ python make_submission.py --round 3 --variant atomic   # builds submission.zip a
 | Draws | stalemate, threefold repetition, 50-move rule, insufficient material, 200 plies |
 | Banned | neural networks of any kind (pretrained, downloaded or self-trained), other engines (Stockfish, Sunfish, ...) incl. `chess.engine`, opening books, tablebases, threads/processes, network, `exec`/`eval`/`compile`, and loading packed code or data (`pickle`, `base64`, `zlib`, `marshal`, ...) |
 
-**Rounds:** (1) 24 games against house bot levels 2 to 7, 4 per level, of increasing strength (wins worth 1 to 6 points, max 84), top 16 advance → (2) round robin among the 16, 4 games per pair, top 8 advance → (3) **the finals**: the top 8 play under **Atomic** rules, a final round robin with 8 games per pair at 1 s per move. Finals submissions close 16 December 2026, 11:59 PM IST.
+**Format:** round robin among the 8 finalists, 8 games per pair. Every pair plays the same 4 start positions twice, once with each colour, so neither side gets a colour advantage.
 
-Every submission is checked for code similarity against all other teams and against public engines.
+Every finals submission is checked for code similarity against the other finalists and against public engines.
 
 ## 7. How to get better at Atomic (a roadmap)
 
@@ -152,7 +145,7 @@ Every submission is checked for code similarity against all other teams and agai
 5. **Pawns matter more.** A nearby explosion never removes a pawn (only capturing, or being captured, does), so pawns make good shields and long-lasting pieces.
 6. **Move ordering and quiescence for Atomic.** Search king-exploding captures first, then other captures by their explosion value. Keep searching captures at the leaves, but count explosions correctly.
 7. **Re-tune your evaluation.** Piece values, piece-square tables and king safety from normal chess don't carry over directly. Tune them with self-play and against Fairy-Stockfish.
-8. **Test at the finals conditions.** Atomic move generation is a little slower, so check your timing with `--variant atomic --time 1.0`, and play your new version against your old one: it should clearly win.
+8. **Test at the finals conditions.** Atomic move generation is a little slower, so check your timing with `play_local.py` (it plays at the finals' 1 s per move), and play your new version against your old one: it should clearly win.
 
 Resources: [Atomic rules on lichess](https://lichess.org/variant/atomic) · [python-chess variants](https://python-chess.readthedocs.io/en/latest/variant.html) · [Chess Programming Wiki](https://www.chessprogramming.org) (for search: *Alpha-Beta*, *Quiescence Search*, *Move Ordering*)
 
@@ -164,4 +157,4 @@ Resources: [Atomic rules on lichess](https://lichess.org/variant/atomic) · [pyt
 
 **Can I use AI tools?** Yes, AI tools (ChatGPT, Claude, Copilot, ...) are allowed. But both team members must understand your bot: winning teams take a short viva on their bot's algorithm before results are final, and a team that can't explain it may be disqualified. Describe your approach in `my_bot/README.md`.
 
-**Something's broken in the kit?** Ask on the [WhatsApp community](https://chat.whatsapp.com/LjkQDEOALL2CFDgPQYahcP).
+**Something's broken in the kit?** Ask in the finalists group.

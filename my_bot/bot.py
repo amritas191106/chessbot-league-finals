@@ -6,15 +6,14 @@ Right now it plays a random legal move. Make it smarter!
 
 Rules of the interface:
   * get_move(board, time_limit) must return a chess.Move from board.legal_moves.
-  * You have `time_limit` seconds (0.25 s in Round 1, 0.5 s in Round 2, 1 s in the finals).
-    Going over loses the game.
+  * You have `time_limit` seconds: 1 s per move in the finals. Going over loses the game.
   * Submit ONE file, bot.py (at most 100 KB), using python-chess, numpy and the
     standard library. Only bot.py is used: no helper modules or data files.
     Memory: 256 MB, so keep big caches (transposition tables) bounded.
   * Global variables survive between moves of the same game, not between games.
-  * Use python-chess for the rules (board.legal_moves, board.push(), board.pop(),
-    board.is_game_over() ...). Never hard-code the rules of chess: later rounds
-    may change them.
+  * The finals use ATOMIC rules: `board` is a chess.variant.AtomicBoard. Use it for
+    the rules (board.legal_moves, board.push(), board.pop(), board.is_game_over() ...)
+    and never build a new chess.Board, which would forget the Atomic rules.
 
 Docs: https://python-chess.readthedocs.io
 """

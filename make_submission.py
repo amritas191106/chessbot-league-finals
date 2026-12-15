@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-Builds submission.zip from your bot folder (the right way) and validates it.
+Builds your FINALS submission.zip from your bot folder (the right way) and validates it
+under the finals conditions: Atomic rules (Chess960), 1 s per move.
 
   python make_submission.py               # zips my_bot/ into submission.zip, then validates
   python make_submission.py path/to/bot   # zip a different folder
-  python make_submission.py --round 3 --variant threecheck   # finals: validate under the new rules
 
 The zip contains bot.py and your README.md, nothing else: only bot.py runs in
 the arena, so your whole bot must be inside that one file (at most 100 KB).
-Upload the resulting submission.zip on the Google Form. Remember: only ONE
-submission per team.
+Upload the resulting zip on the finals form shared in the finalists group.
+One finals submission per team.
 """
 
 import subprocess
@@ -22,7 +22,7 @@ SKIP_PARTS = {"__pycache__", ".git", ".ipynb_checkpoints", ".DS_Store", "__MACOS
 
 
 def main():
-    # A folder may come first; options (e.g. --round 3 --variant threecheck) are passed to validate.py.
+    # A folder may come first; any options are passed to validate.py (which checks the finals by default).
     args = sys.argv[1:]
     folder_arg = args.pop(0) if args and not args[0].startswith("-") else KIT / "my_bot"
     folder = Path(folder_arg).resolve()
@@ -54,8 +54,8 @@ def main():
 
     code = subprocess.call([sys.executable, str(KIT / "validate.py"), str(out), *args])
     if code == 0:
-        print("\nRename submission.zip to your team name (e.g. QueenQuants.zip) and upload it on the Google Form: https://forms.gle/dnDAx7e1S3yJsFrh9")
-        print("You only get ONE submission per team.")
+        print("\nRename submission.zip to your team name (e.g. QueenQuants.zip) and upload it on the finals form")
+        print("shared in the finalists group. One finals submission per team.")
     sys.exit(code)
 
 
