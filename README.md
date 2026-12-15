@@ -46,12 +46,12 @@ examples/
 house_bots/
   level1.py         house bot level 1 (Pawn)
   level2.py         house bot level 2 (Knight). Levels 3 to 7 are secret.
-practice/           optional Stockfish practice opponents (needs Stockfish installed)
+practice/           optional Fairy-Stockfish practice opponents for Atomic (see below)
 play_local.py       play games: your bot vs anything, or vs you
 validate.py         checks your submission exactly like the arena will
 make_submission.py  builds submission.zip correctly + validates it
 core/               the referee (same code as the arena; no need to edit)
-  variants.py       rule variants (the finals' rule change will be added here)
+  variants.py       rule variants (Atomic, used in the finals, is one of them)
 ```
 
 ## 3. Writing your bot
@@ -74,43 +74,20 @@ def get_move(board: chess.Board, time_limit: float) -> chess.Move:
 
 ## 4. Testing
 
-```bash
-python play_local.py                          # vs house level 1, 4 games
-python play_local.py --vs level2 --games 10   # vs house level 2
-python play_local.py --vs greedy --show       # print every move
-python play_local.py --vs human               # play against your bot yourself
-python play_local.py --vs level2 --pgn g.pgn  # save games (replay at lichess.org/paste)
-python play_local.py --time 0.5               # Round 2 time limit
-python play_local.py --variant threecheck     # play under different rules
-python play_local.py --list-variants          # which rule variants exist
-```
-
-Opponents: `random`, `greedy`, `level1`, `level2`, `human`, or a path to any bot file.
-
-Playing a few games under other rules (`--variant`) is a quick way to check your bot doesn't hard-code chess rules.
-
-### Practising against Stockfish (optional)
-
-Stockfish is the world's strongest chess engine. The kit can use it as a sparring partner at five strengths:
-
-| Opponent | Strength |
-|---|---|
-| `stockfish-skill0` | Stockfish's weakest setting |
-| `stockfish1320` | about 1320 Elo |
-| `stockfish1500` | about 1500 Elo |
-| `stockfish2100` | about 2100 Elo |
-| `stockfish2800` | about 2800 Elo |
+Always add `--variant atomic --time 1.0` so you test under the exact finals conditions:
 
 ```bash
-python play_local.py --vs stockfish1500 --games 6
+python play_local.py --variant atomic --time 1.0                            # vs house level 1, 4 games
+python play_local.py --variant atomic --time 1.0 --vs level2 --games 10     # vs house level 2
+python play_local.py --variant atomic --time 1.0 --vs path/to/old_bot.py    # your new version vs your old one
+python play_local.py --variant atomic --time 1.0 --vs level2 --show         # print every move
+python play_local.py --variant atomic --vs human                            # play Atomic against your bot yourself
+python play_local.py --variant atomic --time 1.0 --vs level2 --pgn g.pgn    # save games
 ```
 
-Install Stockfish first: Linux `sudo apt install stockfish`, Mac `brew install stockfish`, Windows: download it from [stockfishchess.org](https://stockfishchess.org/download/) and add `--stockfish "C:\path\to\stockfish.exe"`.
+Opponents: `random`, `greedy`, `level1`, `level2`, `human`, the Fairy-Stockfish opponents below, or a path to any bot file. The house bots are easy opponents in Atomic (they don't think about explosions), so the best strength test is your own previous version, or Fairy-Stockfish.
 
-- **Practice only.** Stockfish (or any engine) inside your submission is banned. The arena doesn't have it, and `validate.py` rejects `chess.engine`.
-- The ratings are approximate: Stockfish calibrates them against other engines at longer time controls, in normal chess.
-- Stockfish only plays normal Chess960 rules. For rule variants, practise against `level1` / `level2`, or Fairy-Stockfish (below).
-- For a sense of scale: in our tests, our secret house level 3 beats `stockfish-skill0` and plays roughly even with `stockfish1500`.
+Normal Stockfish only plays standard chess, so it can't be used for Atomic. Use Fairy-Stockfish instead.
 
 ### Finals: practising Atomic against Fairy-Stockfish (optional)
 
@@ -132,7 +109,7 @@ python play_local.py --variant atomic --time 1.0 --vs fairy1500 --fairy "path/to
 
 (Or put the file in the `practice/` folder and leave out `--fairy`.)
 
-- **Practice only.** Fairy-Stockfish (or any engine) inside your submission is banned, exactly like Stockfish.
+- **Practice only.** Fairy-Stockfish (or any other engine) inside your submission is banned. The arena doesn't have it, and `validate.py` rejects `chess.engine`.
 - The ratings are approximate: they're calibrated for normal chess at longer time controls, not Atomic at 1 s per move.
 
 ## 5. Submitting
@@ -159,8 +136,8 @@ python make_submission.py --round 3 --variant atomic   # builds submission.zip a
 
 | | |
 |---|---|
-| Game | **Chess960** (Fischer Random): back-rank pieces are shuffled each game |
-| Time | Round 1: **0.25 s/move** · Round 2: 0.5 s · Round 3: 1 s (+50 ms tolerance) |
+| Game | **Chess960** (Fischer Random) with **Atomic** rules: every capture explodes the pieces around it, and blowing up the enemy king wins |
+| Time | Finals: **1 s/move** (+50 ms tolerance) |
 | Compute | 1 CPU core, 256 MB RAM, no network |
 | Libraries | Python standard library, `chess`, `numpy` |
 | Submission | **one file, `bot.py`, ≤ 100 KB**, zipped with your `README.md` (`make_submission.py` does this). Nothing else is used. |
