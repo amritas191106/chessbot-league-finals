@@ -10,9 +10,6 @@ python play_local.py --variant atomic --time 1.0 --vs level2                    
 python play_local.py --variant atomic --time 1.0 --vs fairy1500 --fairy "path/to/fairy-stockfish"   # strong practice
 python make_submission.py --round 3 --variant atomic                                # build and check your finals zip
 ```
-
-**Problem statement:** [problem_statement.pdf](problem_statement.pdf) · **Doubts:** [WhatsApp community](https://chat.whatsapp.com/LjkQDEOALL2CFDgPQYahcP)
-
 ---
 
 ## 1. Setup (2 minutes)
